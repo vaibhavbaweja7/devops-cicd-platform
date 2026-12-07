@@ -1,0 +1,35 @@
+
+# Trigger pipeline whenever code is pushed to main
+trigger:
+  - main
+
+# Use Microsoft-hosted Ubuntu agent
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+  # Step 1: Checkout source code
+  - checkout: self
+    displayName: 'Checkout source code'
+
+  # Step 2: Install Node.js
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+    displayName: 'Install Node.js 22'
+
+  # Step 3: Install project dependencies
+  - script: npm ci
+    displayName: 'Install dependencies'
+
+  # Step 4: Execute automated tests
+  - script: npm test
+    displayName: 'Run Jest tests'
+
+  # Step 5: Build Docker image
+  - script: docker build -t devops-health-api:$(Build.BuildId) .
+    displayName: 'Build Docker image'
+
+  # Step 6: Verify Docker image
+  - script: docker images
+    displayName: 'Verify Docker image'

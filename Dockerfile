@@ -1,24 +1,39 @@
 
-# Use lightweight Node.js runtime
-FROM node:22-alpine
+# Stage 1: Install production dependencies
+FROM node:22-alpine AS dependencies
 
-# Set working directory
 WORKDIR /app
 
-# Copy dependency manifests
 COPY package*.json ./
 
-# Install production dependencies
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev \
+    && npm cache clean --force
 
-# Copy application source
-COPY src/ ./src/
 
-# Run application as non-root user
+# Stage 2: Production runtime
+FROM node:22-alpine AS runtime
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+# Copy production dependencies
+COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
+
+# Copy application files
+COPY --chown=node:node package*.json ./
+COPY --chown=node:node src/ ./src/
+
+# Remove npm and Corepack from the runtime image
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack
+
+# Run as non-root user
 USER node
 
-# Document application port
 EXPOSE 3000
 
-# Start application
 CMD ["node", "src/server.js"]

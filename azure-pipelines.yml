@@ -85,3 +85,24 @@ steps:
   displayName: 'Deploy application to Render'
   env:
     RENDER_DEPLOY_HOOK: $(RENDER_DEPLOY_HOOK)
+
+# Step 12: Verify Render deployment health
+- script: |
+    echo "Waiting for Render deployment to become healthy..."
+
+    for attempt in {1..12}; do
+      echo "Health check attempt $attempt of 12"
+
+      if curl --fail --silent --show-error \
+        https://devops-health-api-6o95.onrender.com/health; then
+        echo "Application is healthy!"
+        exit 0
+      fi
+
+      echo "Application not ready yet. Retrying in 10 seconds..."
+      sleep 10
+    done
+
+    echo "Health check failed after 12 attempts."
+    exit 1
+  displayName: 'Verify Render application health'

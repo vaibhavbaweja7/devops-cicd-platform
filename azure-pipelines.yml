@@ -36,6 +36,7 @@ steps:
     repository: 'vaibhavbaweja07/devops-health-api'
     Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
     buildContext: '$(Build.SourcesDirectory)'
+    arguments: '--build-arg APP_VERSION=$(Build.BuildId)'
     tags: |
       $(Build.BuildId)
       latest

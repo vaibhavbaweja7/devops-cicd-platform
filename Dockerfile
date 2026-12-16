@@ -17,6 +17,10 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
+
+ARG APP_VERSION=local
+ENV APP_VERSION=$APP_VERSION
+
 # Copy production dependencies
 COPY --from=dependencies --chown=node:node /app/node_modules ./node_modules
 

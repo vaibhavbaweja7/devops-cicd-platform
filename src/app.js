@@ -15,7 +15,8 @@ app.get("/", (req, res) => {
 
 app.get("/health", (req, res) => {
   res.status(200).json({
-    status: "healthy"
+    status: "healthy",
+    version: "1.1"
   });
 });
 
@@ -23,7 +24,8 @@ app.get("/api/status", (req, res) => {
   res.json({
     application: "DevOps Health API",
     status: "running",
-    environment: process.env.NODE_ENV || "development"
+    environment: process.env.NODE_ENV || "development",
+    buildId: process.env.APP_VERSION || "local"
   });
 });
 
